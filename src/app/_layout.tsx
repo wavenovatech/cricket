@@ -1,6 +1,6 @@
 import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
-import { router, Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -8,7 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { TournamentProvider } from '@/lib/tournament';
-import { realtime } from '@/lib/client';
+import { api, realtime } from '@/lib/client';
 import { listenForTaps, routeForData } from '@/lib/push';
 import { colors, fonts } from '@/lib/theme';
 import { ToastProvider, useToast } from '@/lib/toast';
@@ -43,10 +43,20 @@ function RootStack() {
   );
 }
 
+/** Counts a view for every screen the user opens (admin dashboard: Website & app views). */
+function ScreenViews() {
+  const path = usePathname();
+  useEffect(() => {
+    if (path) api.post('/views', { path, source: 'app' }).catch(() => {});
+  }, [path]);
+  return null;
+}
+
 function AppStack() {
   return (
     <>
       <NotificationBridge />
+      <ScreenViews />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.navy900 },

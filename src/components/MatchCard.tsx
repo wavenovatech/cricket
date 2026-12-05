@@ -57,7 +57,12 @@ function MatchCardBase({ match, big, onPress }: { match: Match; big?: boolean; o
       </View>
       <View style={styles.foot}>
         {match.result_text ? (
-          <Text style={[styles.result, live && { color: colors.live }]} numberOfLines={2}>{match.result_text}</Text>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={[styles.result, live && { color: colors.live }]} numberOfLines={2}>{match.result_text}</Text>
+            {!!match.player_of_match && (
+              <Text style={styles.potm} numberOfLines={1}>🏅 Player of the Match: {match.player_of_match.full_name}</Text>
+            )}
+          </View>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <Ionicons name="calendar-outline" size={14} color={colors.muted} />
@@ -74,6 +79,7 @@ function MatchCardBase({ match, big, onPress }: { match: Match; big?: boolean; o
 export const MatchCard = memo(MatchCardBase);
 
 const styles = StyleSheet.create({
+  potm: { fontFamily: fonts.medium, fontSize: 12, color: colors.grey700 },
   card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: 14, gap: 12, ...shadow },
   liveCard: { borderWidth: 1, borderColor: 'rgba(239,59,59,0.35)' },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
