@@ -15,6 +15,7 @@ import { Card, InfoRow, Segmented } from '@/components/ui';
 import { formatDate, FORMAT } from '@/lib/format';
 import { useApi } from '@/lib/hooks';
 import { colors, fonts, radius } from '@/lib/theme';
+import { Markdown } from '@/components/Markdown';
 
 type Section = 'overview' | 'points' | 'groups' | 'stats' | 'rules';
 const SECTIONS: { value: Section; label: string }[] = [
@@ -150,13 +151,13 @@ function Rules({ t }: { t: any }) {
       <View>
         <SectionHeader title="Rules" />
         <Card>
-          <Text style={styles.body}>{t.rules || 'Rules will be published soon.'}</Text>
+          {t.rules ? <Markdown>{t.rules}</Markdown> : <Text style={styles.body}>Rules will be published soon.</Text>}
         </Card>
       </View>
       {!!extra && extra !== t.rules && (
         <View>
           <SectionHeader title="General rules" />
-          <Card><Text style={styles.body}>{extra}</Text></Card>
+          <Card><Markdown>{extra}</Markdown></Card>
         </View>
       )}
     </ScrollView>

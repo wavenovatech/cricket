@@ -1,121 +1,110 @@
-// My cricket: the player record a captain added with this account's mobile number,
-// with quick stats and the matches of that player's teams.
-import { Ionicons } from '@expo/vector-icons';
+// My Matches: fixtures, live games and results of the teams whose squad has this account's
+// mobile number. Same look as the Matches tab (status filter, day sections, match cards).
 import { router } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Avatar } from '@/components/Avatar';
+import { useMemo, useState } from 'react';
+import { RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { MatchCard } from '@/components/MatchCard';
 import { EmptyState, ErrorState, SkeletonList } from '@/components/States';
-import { Button } from '@/components/ui';
+import { Segmented } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { useApi } from '@/lib/hooks';
-import { colors, fonts, radius, shadow } from '@/lib/theme';
+import { formatDayHeading } from '@/lib/format';
+import { applyTicker, useApi, useCardTicker } from '@/lib/hooks';
+import { colors, fonts } from '@/lib/theme';
 import type { MatchCard as Match } from '@/lib/types';
 
 type MyPlayer = {
-  player: null | {
-    id: number; full_name: string; photo_url: string | null; role: string;
-    teams: { id: number; name: string; tournament_name: string; is_captain: boolean }[];
-    stats?: { overall?: { matches?: number; batting?: any; bowling?: any } };
-  };
+  player: null | { id: number; full_name: string; teams: { id: number; name: string; is_captain: boolean }[] };
   matches?: Match[];
 };
+type Filter = 'all' | 'upcoming' | 'live' | 'completed';
 
-const DONE = ['completed', 'abandoned', 'cancelled'];
+const IS: Record<Exclude<Filter, 'all'>, (m: Match) => boolean> = {
+  upcoming: (m) => m.status === 'scheduled',
+  live: (m) => m.status === 'live' || m.status === 'innings_break',
+  completed: (m) => ['completed', 'abandoned', 'cancelled'].includes(m.status),
+};
 
-export default function MyCricketScreen() {
+export default function MyMatchesScreen() {
   const { user } = useAuth();
-  const q = useApi<MyPlayer>(user ? '/me/player' : null, undefined, ['matches', 'players', 'teams', 'stats']);
+  const [filter, setFilter] = useState<Filter>('all');
+  const q = useApi<MyPlayer>(user ? '/me/player' : null, undefined, ['matches', 'players', 'teams']);
+  useCardTicker(q, (d) => d.matches || [], (d, t) => ({ ...d, matches: applyTicker(d.matches, t) || d.matches }));
+
+  const all = q.data?.matches || [];
+  const count = (f: Filter) => (f === 'all' ? all.length : all.filter(IS[f]).length);
+  const options = (['all', 'upcoming', 'live', 'completed'] as Filter[]).map((f) => ({
+    value: f, label: `${f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)} ${count(f)}`,
+  }));
+
+  const sections = useMemo(() => {
+    const list = filter === 'all' ? [...all] : all.filter(IS[filter]);
+    if (filter === 'completed') list.reverse();
+    const out: { title: string; data: Match[] }[] = [];
+    for (const m of list) {
+      const title = formatDayHeading(m.scheduled_at);
+      const last = out[out.length - 1];
+      if (last && last.title === title) last.data.push(m);
+      else out.push({ title, data: [m] });
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q.data, filter]);
 
   if (!user) {
     return <EmptyState icon="person-outline" title="Log in first" message="Log in with the mobile number your captain added you with." action="Log in" onAction={() => router.push('/auth/login')} />;
   }
-  if (q.loading) return <View style={{ padding: 16 }}><SkeletonList count={3} /></View>;
-  if (q.error) return <ErrorState message={q.error} onRetry={q.reload} />;
+  if (q.loading && !q.data) return <View style={{ flex: 1, backgroundColor: colors.bg }}><SkeletonList count={4} /></View>;
+  if (q.error && !q.data) return <ErrorState message={q.error} onRetry={q.reload} />;
 
   const p = q.data?.player;
   if (!p) {
     return (
       <EmptyState
         icon="person-add-outline"
-        title="No player profile yet"
+        title="No player profile linked"
         message={user.mobile
-          ? `No team has added a player with ${user.mobile}. Ask your captain to add you with this mobile number.`
-          : 'Add your mobile number to your profile. Your captain must add you to the team with the same number.'}
+          ? `No team has added a player with ${user.mobile} yet. Ask your captain to add you to the squad with this number.`
+          : 'Add your mobile number to your profile. Your captain must add you to the squad with the same number.'}
         action={user.mobile ? undefined : 'Edit profile'}
         onAction={user.mobile ? undefined : () => router.push('/profile/edit')}
       />
     );
   }
 
-  const o = p.stats?.overall || {};
-  const bat = o.batting || {};
-  const bowl = o.bowling || {};
-  const matches = q.data?.matches || [];
-  const upcoming = matches.filter((m) => !DONE.includes(m.status));
-  const played = matches.filter((m) => DONE.includes(m.status)).reverse();
-  const tiles: [string, string | number][] = [
-    ['Matches', o.matches ?? 0], ['Runs', bat.runs ?? 0], ['Wickets', bowl.wickets ?? 0],
-    ['Highest', bat.highest != null ? `${bat.highest}${bat.highest_not_out ? '*' : ''}` : '-'], ['Strike rate', bat.strike_rate ?? '-'],
-    ['Economy', bowl.economy ?? '-'],
-  ];
-
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}
-      refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} />}>
-      <View style={styles.card}>
-        <View style={styles.head}>
-          <Avatar name={p.full_name} url={p.photo_url} size={60} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.name}>{p.full_name}</Text>
-            {p.teams.map((t) => (
-              <Text key={t.id} style={styles.meta} numberOfLines={1}>
-                {t.name}{t.is_captain ? ' (C)' : ''} · {t.tournament_name}
-              </Text>
-            ))}
-          </View>
-        </View>
-        <View style={styles.tiles}>
-          {tiles.map(([label, value]) => (
-            <View key={label} style={styles.tile}>
-              <Text style={styles.tileValue}>{value}</Text>
-              <Text style={styles.tileLabel}>{label}</Text>
-            </View>
-          ))}
-        </View>
-        <Button title="Full statistics" icon="stats-chart-outline" variant="secondary" onPress={() => router.push(`/player/${p.id}`)} />
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={styles.head}>
+        <Text style={styles.name} numberOfLines={1}>{p.full_name}</Text>
+        <Text style={styles.teams} numberOfLines={1}>
+          {p.teams.length ? p.teams.map((t) => `${t.name}${t.is_captain ? ' (C)' : ''}`).join(' · ') : 'Not in a team squad yet'}
+        </Text>
       </View>
-
-      <Section icon="calendar-outline" title="My upcoming matches" empty="No upcoming matches." list={upcoming} />
-      <Section icon="ribbon-outline" title="My results" empty="No matches played yet." list={played} />
-    </ScrollView>
-  );
-}
-
-function Section({ icon, title, empty, list }: { icon: keyof typeof Ionicons.glyphMap; title: string; empty: string; list: Match[] }) {
-  return (
-    <View style={{ gap: 10 }}>
-      <View style={styles.sectionHead}>
-        <Ionicons name={icon} size={18} color={colors.navy800} />
-        <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={{ paddingVertical: 10 }}>
+        <Segmented scroll options={options} value={filter} onChange={setFilter} />
       </View>
-      {list.length ? list.map((m) => <MatchCard key={m.id} match={m} />) : <Text style={styles.empty}>{empty}</Text>}
+      <SectionList
+        sections={sections}
+        keyExtractor={(m) => String(m.id)}
+        contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, flexGrow: 1 }}
+        stickySectionHeadersEnabled={false}
+        refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} tintColor={colors.green600} colors={[colors.green600]} />}
+        renderSectionHeader={({ section }) => <Text style={styles.day}>{section.title}</Text>}
+        renderItem={({ item }) => <MatchCard match={item} big={IS.live(item)} />}
+        ListEmptyComponent={
+          <EmptyState
+            icon={filter === 'live' ? 'radio-outline' : 'calendar-outline'}
+            title={filter === 'live' ? 'No live match right now' : filter === 'completed' ? 'No results yet' : filter === 'upcoming' ? 'No upcoming matches' : 'No matches yet'}
+            message={filter === 'all' ? "Your team's fixtures appear here once they are published." : undefined}
+          />
+        }
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: 16, gap: 14, ...shadow },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  name: { fontFamily: fonts.display, fontSize: 24, color: colors.navy900, textTransform: 'uppercase' },
-  meta: { fontFamily: fonts.text, fontSize: 13, color: colors.muted },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', backgroundColor: colors.grey50, borderRadius: radius.md, paddingVertical: 10, alignItems: 'center' },
-  tileValue: { fontFamily: fonts.display, fontSize: 22, color: colors.green600 },
-  tileLabel: { fontFamily: fonts.text, fontSize: 12, color: colors.muted },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.navy900, textTransform: 'uppercase' },
-  empty: { fontFamily: fonts.text, fontSize: 14, color: colors.muted, paddingHorizontal: 4 },
+  head: { backgroundColor: colors.navy900, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 2 },
+  name: { fontFamily: fonts.display, fontSize: 22, color: colors.white, textTransform: 'uppercase' },
+  teams: { fontFamily: fonts.text, fontSize: 13, color: 'rgba(255,255,255,0.8)' },
+  day: { fontFamily: fonts.semibold, fontSize: 12, color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 8 },
 });
