@@ -51,7 +51,7 @@ export function PointsTable({ title, rows, qualifiers = 0, compact, showForm }: 
         <Text style={[styles.head, styles.nrr]}>NRR</Text>
       </View>
       {rows.map((r, idx) => {
-        const q = qualifiers > 0 && r.position <= qualifiers;
+        const q = qualifiers > 0 && r.played > 0 && r.position <= qualifiers; // no zone before a match is played
         const form = showForm ? (r.form || []).slice(-5) : [];
         return (
           <Pressable
