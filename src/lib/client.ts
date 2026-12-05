@@ -4,12 +4,19 @@ import { Platform } from 'react-native';
 import { createApi } from './api';
 import { createRealtime, type Realtime } from './realtime';
 
+/** The live API. Release builds (APK/AAB) always use it, whatever .env.local says. */
+export const LIVE_API_URL = 'https://cricketapi.chopanekdajainsamaj.com';
+
 /**
- * API host without /api. On a phone this must be the PC's LAN IP (http://192.168.x.x:4000);
- * on the Android emulator http://10.0.2.2:4000.
+ * API host without /api.
+ * - Release builds: LIVE_API_URL (EXPO_PUBLIC_RELEASE_API_URL can point a build at a test server).
+ * - Development: EXPO_PUBLIC_API_URL from .env.local; on a phone this must be the PC's LAN IP
+ *   (http://192.168.x.x:4000), on the Android emulator http://10.0.2.2:4000.
  */
 export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000')
+  __DEV__
+    ? process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000')
+    : process.env.EXPO_PUBLIC_RELEASE_API_URL || LIVE_API_URL
 ).replace(/\/$/, '');
 
 let token: string | null = null;

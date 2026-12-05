@@ -1,4 +1,4 @@
-// Profile: sign in, my matches, my teams, notifications, scoring (staff), log out.
+// Profile: sign in, my matches, my teams, notifications, scoring (staff), log out, delete account.
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
@@ -95,6 +95,7 @@ export default function ProfileScreen() {
           <MenuItem icon="trophy-outline" label="Tournament & rules" onPress={() => router.push({ pathname: '/tournament', params: { section: 'rules' } })} />
           <MenuItem icon="ribbon-outline" label="Sponsors" href="/sponsors" />
           {user && <MenuItem icon="log-out-outline" label="Log out" onPress={confirmLogout} tone="danger" />}
+          {user && <MenuItem icon="trash-outline" label="Delete account" href="/profile/delete" tone="danger" />}
         </View>
 
         <Text style={styles.footer}>CJS Cricket · Chopanekda Jain Samaj{__DEV__ ? `\nAPI ${API_URL}` : ''}</Text>
