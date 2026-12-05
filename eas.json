@@ -14,5 +14,12 @@
       "android": { "buildType": "app-bundle" },
       "env": { "EXPO_PUBLIC_RELEASE_API_URL": "https://cricketapi.chopanekdajainsamaj.com" }
     }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal"
+      }
+    }
   }
 }
