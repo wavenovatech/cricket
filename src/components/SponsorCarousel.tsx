@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { imgUrl } from '@/lib/client';
+import { sponsorVisitUrl } from '@/lib/engage';
 import { colorFor, initials, SPONSOR_CATEGORY } from '@/lib/format';
 import { colors, fonts, radius, shadow } from '@/lib/theme';
 import type { Sponsor } from '@/lib/types';
@@ -19,7 +20,8 @@ export function SponsorLogo({ sponsor, size = 56 }: { sponsor: Sponsor; size?: n
 }
 
 const open = (s: Sponsor) => {
-  if (s.website) Linking.openURL(s.website).catch(() => {});
+  // Through the API so the sponsor's click count goes up.
+  if (s.website) Linking.openURL(sponsorVisitUrl(s.id)).catch(() => {});
 };
 
 export function SponsorCarousel({ sponsors }: { sponsors: Sponsor[] }) {

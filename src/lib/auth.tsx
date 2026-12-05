@@ -107,6 +107,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
       setReady(true);
+      // Not signed in: still get match alerts (start, wickets, results) on this phone.
+      if (!saved) registerForPush();
     })();
     return () => setUnauthorizedHandler(null);
   }, [clear]);
@@ -136,6 +138,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       /* log out locally anyway */
     }
     await clear();
+    // The phone keeps public match alerts after signing out.
+    registerForPush();
   }, [clear]);
 
   const value = useMemo<AuthCtx>(() => ({

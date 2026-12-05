@@ -6,10 +6,12 @@ import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } 
 import { Avatar } from '@/components/Avatar';
 import { BallChip } from '@/components/BallChip';
 import { Scoreboard } from '@/components/Scoreboard';
+import { FanPoll, MatchPhotos, SponsorStrip, WhatsAppShare } from '@/components/Engage';
 import { ErrorState, Skeleton, SkeletonList } from '@/components/States';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Badge, Card, InfoRow, Segmented } from '@/components/ui';
 import { formatDateTime, MATCH_STATUS, PLAYER_ROLE, shareText, STAGE } from '@/lib/format';
+import { matchUrl } from '@/lib/engage';
 import { useLiveMatch } from '@/lib/hooks';
 import { useScorable } from '@/lib/scoring';
 import { colors, fonts, radius } from '@/lib/theme';
@@ -33,7 +35,7 @@ export default function MatchScreen() {
   const share = () => {
     if (!snap.data) return;
     const card = { ...snap.data.match, innings: snap.data.innings };
-    Share.share({ message: `${shareText(card)}\n\n${snap.data.tournament.name} · CJS Cricket` }).catch(() => {});
+    Share.share({ message: `${shareText(card)}\n${matchUrl(matchId)}\n\n${snap.data.tournament.name} · CJS Cricket` }).catch(() => {});
   };
 
   return (
@@ -77,10 +79,14 @@ export default function MatchScreen() {
             />
           </View>
           <View style={{ padding: 16, gap: 12 }}>
+            <WhatsAppShare snap={snap.data} />
+            <FanPoll snap={snap.data} />
             {tab === 'live' && <Commentary snap={snap.data} />}
             {tab === 'scorecard' && <Scorecard snap={snap.data} />}
             {tab === 'squads' && <Squads snap={snap.data} />}
             {(tab === 'info' || !tab) && <Info snap={snap.data} />}
+            <MatchPhotos matchId={matchId} />
+            <SponsorStrip />
           </View>
         </ScrollView>
       ) : null}

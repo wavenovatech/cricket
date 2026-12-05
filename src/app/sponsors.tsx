@@ -1,4 +1,5 @@
 // Sponsors grouped by category (title first).
+import { sponsorVisitUrl } from '@/lib/engage';
 import { Ionicons } from '@expo/vector-icons';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -37,7 +38,7 @@ export default function SponsorsScreen() {
                 <Pressable
                   key={sp.id}
                   disabled={!sp.website}
-                  onPress={() => sp.website && Linking.openURL(sp.website).catch(() => {})}
+                  onPress={() => sp.website && Linking.openURL(sponsorVisitUrl(sp.id)).catch(() => {})}
                   style={[styles.card, big ? styles.bigCard : styles.smallCard, cat === 'title' && { backgroundColor: colors.navy900 }]}>
                   <SponsorLogo sponsor={sp} size={big ? 64 : 48} />
                   <Text style={[styles.name, big && { fontSize: 22 }, cat === 'title' && { color: colors.white }]} numberOfLines={2}>{sp.name}</Text>
