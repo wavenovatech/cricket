@@ -1,4 +1,4 @@
-// Registration: name, mobile and/or email, password.
+// Registration: name, mobile (required), optional email, password.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
@@ -20,7 +20,7 @@ export default function RegisterScreen() {
   const submit = async () => {
     const e: Record<string, string> = {};
     if (form.name.trim().length < 2) e.name = 'Enter your name';
-    if (!form.mobile.trim() && !form.email.trim()) e.mobile = 'Enter your mobile number or email';
+    if (!form.mobile.trim()) e.mobile = 'Enter your mobile number';
     if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) e.email = 'Enter a valid email';
     if (form.password.length < 8) e.password = 'Use at least 8 characters';
     setErrors(e);
@@ -47,8 +47,8 @@ export default function RegisterScreen() {
         <Text style={styles.title}>Create your account</Text>
         <Text style={styles.sub}>Register teams, get match alerts and manage your squad.</Text>
         <Field label="Full name" value={form.name} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
-        <Field label="Mobile number" value={form.mobile} onChangeText={set('mobile')} keyboardType="phone-pad" autoComplete="tel" placeholder="98xxxxxxxx" error={errors.mobile} hint="Log in with your mobile or your email" />
-        <Field label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
+        <Field label="Mobile number" value={form.mobile} onChangeText={set('mobile')} keyboardType="phone-pad" autoComplete="tel" placeholder="98xxxxxxxx" error={errors.mobile} hint="Required. Use the number your captain adds you to the team with" />
+        <Field label="Email (optional)" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
         <Field label="Password" value={form.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={errors.password} hint="At least 8 characters" />
         {!!error && <Text style={styles.error}>{error}</Text>}
         <Button title="Create account" onPress={submit} loading={busy} />
