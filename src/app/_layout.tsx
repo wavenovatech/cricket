@@ -61,7 +61,7 @@ function AppStack() {
         <Stack.Screen name="team/[id]" options={{ title: 'Team' }} />
         <Stack.Screen name="player/[id]" options={{ title: 'Player' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-        <Stack.Screen name="my-cricket" options={{ title: 'My matches & stats' }} />
+        <Stack.Screen name="my-cricket" options={{ title: 'My Matches' }} />
         <Stack.Screen name="sponsors" options={{ title: 'Sponsors' }} />
         <Stack.Screen name="auth/login" options={{ title: 'Log in', presentation: 'modal' }} />
         <Stack.Screen name="auth/register" options={{ title: 'Create account' }} />

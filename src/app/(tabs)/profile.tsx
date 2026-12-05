@@ -1,4 +1,4 @@
-// Profile: sign in, my matches & stats, my teams, notifications, scoring (staff), log out.
+// Profile: sign in, my matches, my teams, notifications, scoring (staff), log out.
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
@@ -70,7 +70,7 @@ export default function ProfileScreen() {
         {user && (
           <>
             <View style={styles.menu}>
-              <MenuItem icon="person-circle-outline" label="My matches & stats" href="/my-cricket" tone="green" />
+              <MenuItem icon="baseball-outline" label="My Matches" href="/my-cricket" tone="green" />
               <MenuItem icon="shield-outline" label="My teams" href="/my-teams" badge={teams.length || undefined} />
               <MenuItem icon="add-circle-outline" label="Create your team" href="/my-teams/create" tone="green" />
               <MenuItem icon="notifications-outline" label="Notifications" href="/notifications" badge={unread || undefined} />
