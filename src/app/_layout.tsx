@@ -67,6 +67,7 @@ function AppStack() {
         <Stack.Screen name="auth/register" options={{ title: 'Create account' }} />
         <Stack.Screen name="auth/forgot" options={{ title: 'Reset password' }} />
         <Stack.Screen name="profile/edit" options={{ title: 'Edit profile' }} />
+        <Stack.Screen name="profile/delete" options={{ title: 'Delete account' }} />
         <Stack.Screen name="my-teams/index" options={{ title: 'My Teams' }} />
         <Stack.Screen name="my-teams/create" options={{ title: 'Create Team' }} />
         <Stack.Screen name="my-teams/[id]" options={{ title: 'Manage Team' }} />
