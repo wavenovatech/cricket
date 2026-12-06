@@ -14,6 +14,7 @@
     },
     "android": {
       "package": "org.chopanekda.cricket",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -55,6 +56,12 @@
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fa851e68-7ac2-4425-96d1-d7e8cebbfbb0"
+      }
+    },
+    "owner": "smit64"
   }
 }
