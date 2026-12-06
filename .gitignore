@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# EAS local signing credentials (keystore passwords)
+credentials.json

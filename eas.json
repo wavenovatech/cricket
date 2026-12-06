@@ -6,12 +6,22 @@
   "build": {
     "apk": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_RELEASE_API_URL": "https://cricketapi.chopanekdajainsamaj.com" }
+      "android": {
+        "buildType": "apk",
+        "credentialsSource": "local"
+      },
+      "env": {
+        "EXPO_PUBLIC_RELEASE_API_URL": "https://cricketapi.chopanekdajainsamaj.com"
+      }
     },
     "production": {
-      "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_RELEASE_API_URL": "https://cricketapi.chopanekdajainsamaj.com" }
+      "android": {
+        "buildType": "app-bundle",
+        "credentialsSource": "local"
+      },
+      "env": {
+        "EXPO_PUBLIC_RELEASE_API_URL": "https://cricketapi.chopanekdajainsamaj.com"
+      }
     }
   }
 }
