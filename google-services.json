@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "20117386962",
+    "project_id": "cj-cricket",
+    "storage_bucket": "cj-cricket.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:20117386962:android:68f18b33a74840228a5f0b",
+        "android_client_info": {
+          "package_name": "org.chopanekda.cricket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEpBX34SuJtPTXWcpsSUkjUDigWg-J9J8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
