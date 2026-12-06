@@ -67,22 +67,17 @@ export default function HomeScreen() {
         <ScrollView
           contentContainerStyle={{ paddingBottom: 32 }}
           refreshControl={<RefreshControl refreshing={home.refreshing} onRefresh={onRefresh} tintColor={colors.green600} colors={[colors.green600]} />}>
-          {scorable.isStaff && (
-            <Pressable style={({ pressed }) => [styles.scorer, pressed && { opacity: 0.85 }]} onPress={() => router.push('/score')}>
-              <Ionicons name="clipboard" size={22} color={colors.white} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.scorerTitle}>Scorer desk</Text>
-                <Text style={styles.scorerSub}>
-                  {scorable.live ? `${scorable.live} in progress · ` : ''}{scorable.toStart} to start · tap to score
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={colors.white} />
-            </Pressable>
-          )}
           {t ? (
             <View style={styles.hero}>
-              <Text style={styles.edition}>{[t.edition, t.year].filter(Boolean).join(' · ')}</Text>
-              <Text style={styles.heroTitle}>{t.name}</Text>
+              {!!(t.edition || t.year) && (
+                <View style={styles.editionChip}>
+                  <Ionicons name="trophy" size={12} color={colors.gold} />
+                  <Text style={styles.edition}>
+                    {[t.edition ? (/^\d+$/.test(String(t.edition)) ? `Edition ${t.edition}` : t.edition) : null, t.year].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+              )}
+              {!!t.short_name && t.short_name !== t.name ? null : <Text style={styles.heroTitle}>{t.name}</Text>}
               <View style={styles.heroMeta}>
                 <Ionicons name="calendar-outline" size={14} color={colors.grey300} />
                 <Text style={styles.heroMetaText}>{formatDate(t.start_date)} – {formatDate(t.end_date)}</Text>
@@ -99,6 +94,30 @@ export default function HomeScreen() {
                 <Stat label="Played" value={t.summary?.completed} />
                 <Stat label="Live" value={t.summary?.live} live />
               </View>
+              {scorable.isStaff && (
+                <Pressable
+                  style={({ pressed }) => [styles.scorer, pressed && { opacity: 0.85 }]}
+                  onPress={() => router.push('/score')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open scorer desk">
+                  <View style={styles.scorerIcon}>
+                    <Ionicons name="clipboard" size={18} color={colors.navy900} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.scorerTitle}>Scorer desk</Text>
+                    <Text style={styles.scorerSub} numberOfLines={1}>
+                      {scorable.live ? `${scorable.live} live · ` : ''}{scorable.toStart} to start · tap to score
+                    </Text>
+                  </View>
+                  {scorable.live > 0 && (
+                    <View style={styles.scorerLive}>
+                      <View style={styles.scorerDot} />
+                      <Text style={styles.scorerLiveText}>LIVE</Text>
+                    </View>
+                  )}
+                  <Ionicons name="chevron-forward" size={18} color={colors.gold} />
+                </Pressable>
+              )}
               {t.champion && (
                 <Pressable style={styles.champion} onPress={() => router.push(`/team/${t.champion.id}`)}>
                   <Ionicons name="trophy" size={20} color={colors.gold} />
@@ -242,6 +261,10 @@ function Stat({ label, value, live }: { label: string; value?: number; live?: bo
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.navy900, paddingHorizontal: 16, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, gap: 6 },
+  editionChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
+    backgroundColor: 'rgba(253,204,4,0.14)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 2,
+  },
   edition: { color: colors.gold, fontFamily: fonts.semibold, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 },
   heroTitle: { color: colors.white, fontFamily: fonts.display, fontSize: 26, lineHeight: 28, textTransform: 'uppercase' },
   heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -253,9 +276,17 @@ const styles = StyleSheet.create({
   champion: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(233,185,73,0.15)', borderRadius: radius.md, padding: 10, marginTop: 8 },
   championText: { color: colors.gold, fontFamily: fonts.display, fontSize: 18, textTransform: 'uppercase', flex: 1 },
   section: { paddingHorizontal: 16, marginTop: 22 },
-  scorer: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.green600, marginHorizontal: 16, marginTop: 14, borderRadius: radius.lg, paddingHorizontal: 16, paddingVertical: 12 },
+  scorer: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10,
+    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(253,204,4,0.35)',
+    borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10,
+  },
+  scorerIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   scorerTitle: { color: colors.white, fontFamily: fonts.bold, fontSize: 15 },
-  scorerSub: { color: 'rgba(255,255,255,0.85)', fontFamily: fonts.medium, fontSize: 12, marginTop: 1 },
+  scorerSub: { color: colors.grey300, fontFamily: fonts.medium, fontSize: 12, marginTop: 1 },
+  scorerLive: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.live, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
+  scorerDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },
+  scorerLiveText: { color: colors.white, fontFamily: fonts.bold, fontSize: 10, letterSpacing: 0.5 },
   announce: { flexDirection: 'row', gap: 12 },
   announceIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.green50, alignItems: 'center', justifyContent: 'center' },
   announceTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },

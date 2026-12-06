@@ -84,6 +84,11 @@ export function AnimatedSplash({ ready }: { ready: boolean }) {
         <Text style={styles.title}>CJS CRICKET</Text>
         <Text style={styles.subtitle}>Chopanekda Jain Samaj</Text>
       </Animated.View>
+      <Animated.View style={[styles.credit, { opacity: text }]}>
+        <Text style={styles.creditSmall}>Provided by</Text>
+        <Text style={styles.creditName}>Wavenovatech</Text>
+        <Text style={styles.creditUrl}>wavenovatech.com</Text>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -102,4 +107,8 @@ const styles = StyleSheet.create({
   logo: { width: LOGO, height: LOGO },
   title: { fontFamily: fonts.display, fontSize: 36, letterSpacing: 2, color: colors.white },
   subtitle: { fontFamily: fonts.medium, fontSize: 14, letterSpacing: 0.5, color: colors.gold, marginTop: 4 },
+  credit: { position: 'absolute', bottom: 48, alignItems: 'center' },
+  creditSmall: { fontFamily: fonts.text, fontSize: 11, letterSpacing: 1, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase' },
+  creditName: { fontFamily: fonts.bold, fontSize: 16, color: colors.white, marginTop: 2 },
+  creditUrl: { fontFamily: fonts.text, fontSize: 11, color: colors.gold, marginTop: 1 },
 });
