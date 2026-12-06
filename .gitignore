@@ -45,3 +45,6 @@ example
 # Firebase / Google service account keys (private; upload to Expo, never commit)
 *-firebase-adminsdk-*.json
 service-account*.json
+
+# EAS local signing credentials (keystore passwords)
+credentials.json
